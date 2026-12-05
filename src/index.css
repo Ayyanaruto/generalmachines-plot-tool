@@ -1,111 +1,199 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --panel-bg: rgba(20, 22, 28, 0.92);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --text: #e7e9ee;
+  --text-dim: #9aa0ab;
+  --accent: #2563eb;
+  --pass: #16a34a;
+  --fail: #dc2626;
+  font: 14px/1.4 system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/*
+ * mapbox-gl-draw renders its control group with mapbox-gl's own class name
+ * (mapboxgl-ctrl), not maplibre-gl's (maplibregl-ctrl) — expected, since the
+ * library has no idea it's been aliased onto maplibre-gl (see the
+ * 'mapbox-gl' -> 'maplibre-gl' alias in vite.config.ts). maplibre-gl.css
+ * sets pointer-events:none on each control corner and only re-enables it for
+ * elements classed .maplibregl-ctrl, so without this override the draw
+ * buttons render but are inert to clicks.
+ */
+.maplibregl-ctrl-top-right .mapboxgl-ctrl,
+.maplibregl-ctrl-top-left .mapboxgl-ctrl,
+.maplibregl-ctrl-bottom-right .mapboxgl-ctrl,
+.maplibregl-ctrl-bottom-left .mapboxgl-ctrl {
+  pointer-events: auto;
 }
 
+html,
+body,
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
+  margin: 0;
+  height: 100%;
+  background: #0b0d12;
+  color: var(--text);
+}
+
+.side-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 300px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.app-title {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.app-subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 0 0 14px;
+}
+
+.panel-section {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.panel-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+select {
+  width: 100%;
+  background: #1b1e26;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.rule-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.rule-grid dt {
+  color: var(--text-dim);
+}
+.rule-grid dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.warning {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  background: rgba(234, 179, 8, 0.15);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  border-radius: 6px;
+  font-size: 11px;
+  color: #facc15;
+}
+
+.not-supported-banner {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(220, 38, 38, 0.92);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  max-width: 480px;
   text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+}
+
+.tab-row {
   display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  gap: 6px;
 }
 
-body {
+.tab {
+  flex: 1;
+  background: #1b1e26;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.2);
+}
+
+.tab-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.tab-badge.pass {
+  background: rgba(22, 163, 74, 0.25);
+  color: var(--pass);
+}
+.tab-badge.fail {
+  background: rgba(220, 38, 38, 0.25);
+  color: var(--fail);
+}
+
+.description {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin: 8px 0 0;
+}
+
+.check-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.check-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 12px;
+  padding: 4px 0;
 }
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+.check-row.pass .check-icon {
+  color: var(--pass);
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+.check-row.fail .check-icon {
+  color: var(--fail);
 }
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.check-detail {
+  color: var(--text-dim);
+  text-align: right;
 }
