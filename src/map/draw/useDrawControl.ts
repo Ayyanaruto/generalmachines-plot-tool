@@ -1,4 +1,5 @@
 import MapboxDraw from "@mapbox/mapbox-gl-draw";
+import { bbox } from "@turf/turf";
 import type { Feature, Polygon } from "geojson";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
@@ -40,12 +41,32 @@ export function useDrawControl(map: MapLibreMap | null) {
       }
     };
 
-    untypedMap.on("draw.create", syncFromDraw);
+    // Only on initial completion, not on every vertex edit — fitting the
+    // camera mid-drag would be disorienting. This is what lets someone draw
+    // a rough shape while zoomed out at the corridor level and land on a
+    // proper close-up of it afterward.
+    const handleCreate = () => {
+      syncFromDraw();
+      const all = draw.getAll();
+      const first = all.features[0];
+      if (first && first.geometry.type === "Polygon") {
+        const [minX, minY, maxX, maxY] = bbox(first);
+        map.fitBounds(
+          [
+            [minX, minY],
+            [maxX, maxY],
+          ],
+          { padding: 120, maxZoom: 18, duration: 800 },
+        );
+      }
+    };
+
+    untypedMap.on("draw.create", handleCreate);
     untypedMap.on("draw.update", syncFromDraw);
     untypedMap.on("draw.delete", syncFromDraw);
 
     return () => {
-      untypedMap.off("draw.create", syncFromDraw);
+      untypedMap.off("draw.create", handleCreate);
       untypedMap.off("draw.update", syncFromDraw);
       untypedMap.off("draw.delete", syncFromDraw);
       untypedMap.removeControl(draw);

@@ -3,6 +3,7 @@ import { BuildingTypeSelector } from "./ui/BuildingTypeSelector";
 import { ChecklistPanel } from "./ui/ChecklistPanel";
 import { MassingSwitcher } from "./ui/MassingSwitcher";
 import { NotSupportedBanner } from "./ui/NotSupportedBanner";
+import { ZoneLegend } from "./ui/ZoneLegend";
 import { ZonePanel } from "./ui/ZonePanel";
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
           Draw a plot in the Ekkamai–Bang Kapi corridor to see its buildable envelope and concept
           massings.
         </p>
+        <ZoneLegend />
         <ZonePanel />
         <BuildingTypeSelector />
         <MassingSwitcher />
