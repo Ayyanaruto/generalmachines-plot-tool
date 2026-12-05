@@ -28,7 +28,7 @@ const OVERPASS_ENDPOINTS = [
   "https://overpass.monicz.dev/api/interpreter",
 ];
 
-const QUERY = `[out:json][timeout:90];
+const QUERY = `[out:json][timeout:180];
 (
   way["building"](${OVERPASS_BBOX});
   way["highway"](${OVERPASS_BBOX});
@@ -44,11 +44,21 @@ async function fetchFromAnyEndpoint() {
       console.log(`Trying ${endpoint} ...`);
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          // Several public instances reject requests with a generic/missing
+          // User-Agent (Node's fetch doesn't send a descriptive one by
+          // default) — this is a documented Overpass courtesy requirement,
+          // not optional for these mirrors.
+          "User-Agent": "generalmachines-plot-tool/1.0 (+https://github.com/Ayyan-ai/generalmachines-plot-tool)",
+        },
         body: `data=${encodeURIComponent(QUERY)}`,
       });
       const text = await res.text();
-      const json = JSON.parse(text); // throws if we got an HTML error page back
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${text.slice(0, 300).replace(/\s+/g, " ")}`);
+      }
+      const json = JSON.parse(text);
       if (!json.elements) throw new Error("Response had no elements field");
       console.log(`  ok — ${json.elements.length} elements`);
       return json;
